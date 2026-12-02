@@ -18,7 +18,9 @@ drag-drop via
 `cui_dropped_file*`. Clipboard: `cui_set_clipboard_text` /
 `cui_get_clipboard_text`. Keys: `cui_shortcut(mods, key)`,
 `cui_key_pressed`, `cui_key_down`, `cui_wants_keyboard` (false while a text
-field is focused). Input routing (custom event sources: a browser, a
+field is focused). Punctuation keys (post-1.5): `CUI_KEY_LEFT_BRACKET`,
+`CUI_KEY_RIGHT_BRACKET`, `CUI_KEY_SEMICOLON`, `CUI_KEY_APOSTROPHE`,
+`CUI_KEY_BACKSLASH`, `CUI_KEY_GRAVE`. Input routing (custom event sources: a browser, a
 headless test): `cui_set_input_hook(ui, hook, user)` (intercept before the
 normal handler), `cui_dispatch_input(ui, event, route, user)` (deliver a `cui_input_event` —
 touch arrives as `CUI_INPUT_TOUCH`/`CUI_INPUT_TOUCH_MOVE` with `.finger`;
@@ -28,7 +30,9 @@ custom areas: `cui_set_cursor(ui, cui_cursor_*)`. Focus scope (modal-ish
 widgets that must not leak focus outside): `cui_push_focus_scope(ui, id,
 active)` / `cui_pop_focus_scope(ui)`; queries: `cui_focused_id`,
 `cui_request_component_focus`, `cui_component_has_input`,
-`cui_window_focused`, `cui_focus_visible`. App layer lives in `cui_app.h`: `cui_app_run`,
+`cui_window_focused`, `cui_focus_visible`; `cui_focus_id(ui, id)` (post-1.5:
+request focus for any focusable control; `cui_wants_keyboard` is frame-order
+safe since then). App layer lives in `cui_app.h`: `cui_app_run`,
 `cui_app_create`, `cui_app_frame`, `cui_app_ui`, `cui_app_file_dialog`,
 `cui_app_open_url`, `cui_app_follow_system_theme`. Window state (v1.4+):
 `cui_app_maximize(app)` (NULL = running app), `cui_app_minimize`,
@@ -111,7 +115,9 @@ bool. `cui_sheet(title, &open, .side = CUI_SIDE_LEFT, .size)` (drawer),
 `cui_menu_item`, `cui_menu_bar` + `cui_menu_bar_menu`,
 `cui_tooltip(text)`, `cui_toast(title)` (+ handles: `cui_toast_action_clicked`,
 `cui_toast_dismiss`), `cui_alert`, `cui_banner(text, &open)`,
-`cui_hover_card`, `cui_confirm_popover`, `cui_tour`, `cui_command_palette`,
+`cui_hover_card`, `cui_confirm_popover`, `cui_tour`, `cui_command_palette`
+(+ `cui_command_palette_query(ui)` post-1.5: read the query — a palette closed
+by its own call reads `""`),
 `cui_theme_switcher` / `cui_theme_toggle`.
 
 ## Status & structure
@@ -120,7 +126,9 @@ bool. `cui_sheet(title, &open, .side = CUI_SIDE_LEFT, .size)` (drawer),
 `cui_skeleton`, `cui_badge(text, .tone = CUI_TONE_ACCENT)`,
 `cui_status_tag`, `cui_avatar(name)`, `cui_avatar_group`,
 `cui_empty_state(title, .icon, .description)`,
-`cui_metric(label, value, .delta)`, `cui_meter(label, used, total, unit)`,
+`cui_metric(label, value, .delta, .color)` (`.color` post-1.5: the value's
+color, e.g. `CUI_COLOR_DANGER` while a count needs attention),
+`cui_meter(label, used, total, unit)`,
 `cui_accordion(title, &open)`, `cui_tree(label, &open)` (+`cui_tree_clicked`),
 `cui_list_item`, `cui_timeline_item`, `cui_reorder`, `cui_expandable_text`,
 `cui_expandable_card`, `cui_toc` + `cui_toc_anchor`.
@@ -128,6 +136,8 @@ bool. `cui_sheet(title, &open, .side = CUI_SIDE_LEFT, .size)` (drawer),
 ## Data views
 
 `cui_table(columns) { cui_table_row(selected) { cui_table_cell_text(...) } }`,
+`cui_table_reveal_row(ui, row)` (post-1.5: keep a row of a scrolling table in
+view); columns take `descending_first` (post-1.5: sort high→low first),
 `cui_data_grid` (editable cells: `cui_data_grid_cell_edit`),
 `cui_tree_table` (sortable via `cui_tree_sort`, move/reorder rows via
 `cui_tree_move`, right-click menu via `cui_tree_table_menu_begin(ui, id,
@@ -136,6 +146,12 @@ begin-end pairs; `cui_kanban_end` returns the move), `cui_filter_bar`,
 `cui_path_bar`, `cui_file_browser`, `cui_file_picker`,
 `cui_inspector` + `cui_prop_float/int/text/bool/enum/color/vec`,
 `cui_keymap`, `cui_feature_flags`.
+Board (post-1.5: freely placed boxes joined by lines, a canvas mind map —
+docs `### Board`): `cui_board_begin(ui, id, &view, .height)` { `cui_board_item(ui, id, &rect)` … `cui_board_link(ui, id, from, to)` } `cui_board_end`,
+plus `cui_board_selected`, `cui_board_menu(ui, id, &target)`, and events read
+after the frame: `cui_board_item_deleted`, `cui_board_link_removed`,
+`cui_board_label_changed`, `cui_board_link_created`, `cui_board_link_dropped`,
+`cui_board_activated`.
 
 ## Charts & visualization
 
@@ -159,7 +175,8 @@ update without reloading), `cui_image(tex)`, `cui_image_viewer`
 
 ## Code & developer tools
 
-`cui_code_block` (`.highlight`), `cui_json_view`, `cui_markdown` (returns
+`cui_code_block` (`.highlight`), `cui_json_view` (+ post-1.5
+`cui_json_view_selected_path/value(ui, id)` and the `.max_nodes` cap), `cui_markdown` (returns
 event result; checkbox tasks via `cui_markdown_apply_task`),
 `cui_code_editor` (+ `cui_code_editor_goto/select/find`),
 `cui_diff_view` (+ `cui_diff_compute`), `cui_hex_view`, `cui_log_init` +
@@ -191,6 +208,10 @@ event result; checkbox tasks via `cui_markdown_apply_task`),
 `cui_status_bar` (+ items, progress), `cui_doc_tabs`, `cui_dockspace` +
 `cui_dock_panel` + `cui_dock_save/load`, `cui_dock`,
 `cui_control_tile`, `cui_stepper`, `cui_theme_switcher`.
+Title bar (post-1.5: custom bar, Win32 frameless + platform hooks — docs
+`### Title bar`): `cui_title_bar(ui, "title", .icon = ...)` { content }
+(`cui_title_bar_begin/_end`), `cui_title_bar_hit_test(ui, x, y)` for
+drag/resize of the frameless window.
 
 ## Custom drawing (docs/custom-components.md)
 
