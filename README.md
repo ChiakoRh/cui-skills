@@ -118,16 +118,24 @@ One codebase can ship both ways: a `cui_app_run` app builds natively with CMake 
 
 ## Setup
 
-Two ways:
-
-1. **Ask your agent directly** — install the skills (`npx -y skills add ChiakoRh/cui-skills`, restart the agent), then say "set up the CUI skills". The bundled `cui-setup` skill asks what you need, installs only that chain, and runs the flow below.
-2. **Slash command** (optional) — copy [`commands/cui-setup.md`](commands/cui-setup.md) into your agent's command directory (OpenCode: `~/.config/opencode/command/`), then run `/cui-setup`.
-
-Or, without an agent, the bundled setup script (checks tools, clones the projects, writes `paths.json`, then installs the skills through `npx skills add` so installs are counted on skills.sh):
+**Recommended — the bundled setup script**: checks your tools, asks which skills you need, clones CUI, runs `pip install nexa-ui`, writes `paths.json`, then installs the skills through `npx skills add` so installs are counted on skills.sh:
 
 ```sh
 npx github:ChiakoRh/cui-skills        # or: git clone … && node setup.mjs
 ```
+
+It only needs Node.js — everything else it checks and reports itself.
+
+### Other ways to install
+
+1. **Skills CLI** — installs just the skills (no tools, no clones):
+   ```sh
+   npx -y skills add ChiakoRh/cui-skills
+   ```
+   Restart the agent, then say "set up the CUI skills" — the bundled `cui-setup` skill asks what you need and installs the missing tools and clones for you.
+2. **Ask your agent directly** — point your agent at this README (or at the `cui-setup` skill once installed) and say "set up the CUI skills"; the flow below is written for agents to follow.
+3. **Slash command** (optional) — copy [`commands/cui-setup.md`](commands/cui-setup.md) into your agent's command directory (OpenCode: `~/.config/opencode/command/`), then run `/cui-setup`.
+4. **Manual copy** — copy (or symlink) the skill folders yourself; see [Installing the skills into an agent](#installing-the-skills-into-an-agent).
 
 ### The flow (for AI agents)
 
