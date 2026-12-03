@@ -61,7 +61,8 @@ writeFileSync(join(root, "paths.json"), JSON.stringify(paths, null, 2) + "\n");
 console.log("paths.json written.");
 
 // 5. Install through the skills CLI (same as `npx skills add` — gets telemetry)
-const valid = branches.map((b) => `cui-${b}`).filter((n) => ["cui-app", "cui-web", "cui-py", "cui-style"].includes(n));
+// the setup skill ships with every install; the rest only if selected
+const valid = ["cui-setup", ...branches.map((b) => `cui-${b}`).filter((n) => ["cui-app", "cui-web", "cui-py", "cui-style"].includes(n))];
 if (valid.length) {
   try { run(`npx -y skills add ChiakoRh/cui-skills --skill ${valid.join(" ")} -y`); }
   catch { console.log("skills CLI failed - install manually: npx skills add ChiakoRh/cui-skills"); }
