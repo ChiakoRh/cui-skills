@@ -9,7 +9,7 @@ description: >
   to create or edit a C/C++ app using CUI, a small native tool UI, or asks
   about CUI itself (build, integrate, screenshot, RTL, icons). For the same
   C app compiled to WebAssembly in the browser, use cui-web; for web UIs
-  without WASM (CSS look only), cui-style.
+  without WASM (CSS look only), cui-style; for a native app in Rust, use cui-rust.
 ---
 # cui-app
 

@@ -31,7 +31,7 @@ if (tools.clang) {
 console.log("Tools:", Object.entries(tools).map(([k, v]) => `${k}=${v ? "ok" : "MISSING"}`).join("  "), tools.clang ? `(wasm32: ${wasm32 ? "yes" : "no"})` : "");
 
 // 2. Which branches (a branch whose tools are missing is skipped with a warning)
-const branches = (await ask("Which skills? app, web, py, style", "app,web,py,style"))
+const branches = (await ask("Which skills? app, web, py, style, rust", "app,web,py,style"))
   .split(",").map((s) => s.trim()).filter(Boolean);
 const needClone = branches.includes("app") || branches.includes("web");
 
@@ -62,11 +62,11 @@ console.log("paths.json written.");
 
 // 5. Install through the skills CLI (same as `npx skills add` — gets telemetry)
 // the setup skill ships with every install; the rest only if selected
-const valid = ["cui-setup", ...branches.map((b) => `cui-${b}`).filter((n) => ["cui-app", "cui-web", "cui-py", "cui-style"].includes(n))];
+const valid = ["cui-setup", ...branches.map((b) => `cui-${b}`).filter((n) => ["cui-app", "cui-web", "cui-py", "cui-style", "cui-rust"].includes(n))];
 if (valid.length) {
   try { run(`npx -y skills add ChiakoRh/cui-skills --skill ${valid.join(" ")} -y`); }
   catch { console.log("skills CLI failed - install manually: npx skills add ChiakoRh/cui-skills"); }
-} else console.log("No valid skills selected (app, web, py, style).");
+} else console.log("No valid skills selected (app, web, py, style, rust).");
 
 // 6. Verify
 console.log("\n=== Verify ===");

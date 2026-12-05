@@ -4,11 +4,11 @@
 
 # cui-skills
 
-<p align="center"><b><a href="#setup">Install</a></b> · <a href="commands/cui-setup.md">/cui-setup</a> · <a href="#the-four-skills">Skills</a>: <a href="#cui-app--native-desktop-cc">cui-app</a> · <a href="#cui-web--webassembly-in-the-browser">cui-web</a> · <a href="#cui-py--desktop-apps-in-python-nexa">cui-py</a> · <a href="#cui-style--the-cui-look-in-plain-css">cui-style</a> · <a href="https://yappologistic.github.io/CUI/">CUI docs</a> · <a href="LICENSE">MIT</a></p>
+<p align="center"><b><a href="#setup">Install</a></b> · <a href="commands/cui-setup.md">/cui-setup</a> · <a href="#the-four-skills">Skills</a>: <a href="#cui-app--native-desktop-cc">cui-app</a> · <a href="#cui-web--webassembly-in-the-browser">cui-web</a> · <a href="#cui-py--desktop-apps-in-python-nexa">cui-py</a> · <a href="#cui-style--the-cui-look-in-plain-css">cui-style</a> · <a href="#cui-rust--cui-in-rust-ryuko">cui-rust</a> · <a href="https://yappologistic.github.io/CUI/">CUI docs</a> · <a href="LICENSE">MIT</a></p>
 
 <p align="center"><a href="https://skills.sh/ChiakoRh/cui-skills"><img src="https://skills.sh/b/ChiakoRh/cui-skills?style=flat-square" alt="skills.sh"></a> <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-f4c430?style=flat-square" alt="MIT license"></a></p>
 
-Four agent skills for building UIs with [CUI](https://github.com/yappologistic/CUI) — one visual language across **C**, **WebAssembly**, **Python** and **plain CSS**, written from real build and test sessions (Windows and Linux), not from reading docs alone.
+Five agent skills for building UIs with [CUI](https://github.com/yappologistic/CUI) — one visual language across **C**, **WebAssembly**, **Python**, **plain CSS** and **Rust**, written from real build and test sessions (Windows and Linux), not from reading docs alone.
 
 - **~210 native components** in C99, zero dependencies, ~250 KB apps — see `cui-app`
 - **The same C app in the browser** with plain clang + `wasm32`, no Emscripten — see `cui-web`
@@ -17,7 +17,7 @@ Four agent skills for building UIs with [CUI](https://github.com/yappologistic/C
 
 ## Contents
 
-- [The four skills](#the-four-skills)
+- [The skills](#the-skills)
   - [cui-app — native desktop (C/C++)](#cui-app--native-desktop-cc)
   - [cui-web — WebAssembly in the browser](#cui-web--webassembly-in-the-browser)
   - [cui-py — desktop apps in Python (nexa)](#cui-py--desktop-apps-in-python-nexa)
@@ -32,7 +32,7 @@ Four agent skills for building UIs with [CUI](https://github.com/yappologistic/C
 
 ---
 
-## The four skills
+## The skills
 
 ### cui-app — native desktop (C/C++)
 
@@ -95,6 +95,14 @@ The theme layer as CSS: the same tokens `cui-app` uses, implemented with CSS var
 
 ---
 
+### cui-rust — CUI in Rust (Ryuko)
+
+Rust binding for CUI: **Ryuko** (`ryuko` + `ryuko-sys` **v0.4.0** on crates.io, `ryuko = "0.4.0"`, no cloned CUI needed — CUI 1.5.0 is vendored untouched). Safe idiomatic API — no `unsafe` in the public API, no panics across FFI, typed `*_opts` builders, closure containers that can't be left unbalanced, **every public `cui.h` function wrapped (557/557)**, headless rendering, Rust 1.75+ + a C compiler, no LLVM/CMake, Windows-first. See [`cui-rust/SKILL.md`](cui-rust/SKILL.md).
+
+**When to use:** building a CUI app in Rust, or porting C/C++ CUI code to Rust. C/C++ → `cui-app`; WASM → `cui-web`; CSS-only web → `cui-style`.
+
+---
+
 ## How the layers fit together
 
 | You want | Skill |
@@ -103,8 +111,9 @@ The theme layer as CSS: the same tokens `cui-app` uses, implemented with CSS var
 | The same C app running in the browser (WASM) | `cui-web` |
 | A desktop app in Python | `cui-py` |
 | A plain HTML/CSS site or UI in the CUI look | `cui-style` |
+| Build natively in Rust | `cui-rust` |
 
-One codebase can ship both ways: a `cui_app_run` app builds natively with CMake **and** as WASM with `build.sh app`. All four skills share one token system — `cui-app` is the reference for components and theming; the others cover their own layer and point back to it.
+One codebase can ship both ways: a `cui_app_run` app builds natively with CMake **and** as WASM with `build.sh app`. All skills share one token system — `cui-app` is the reference for components and theming; the others cover their own layer and point back to it.
 
 ## Requirements per skill
 
@@ -115,6 +124,7 @@ One codebase can ship both ways: a `cui_app_run` app builds natively with CMake 
 | `cui-py` | Python 3.9+ (`pip install nexa-ui`); a C compiler only when building from source | nexa (development only) |
 | `cui-style` | nothing — a browser | no |
 | `cui-setup` | nothing — it checks and installs the rest | — |
+| `cui-rust` | Rust 1.75+ + a C compiler (MSVC / gcc / clang); no LLVM, no CMake | no — Ryuko from crates.io, CUI vendored |
 
 ## Setup
 
@@ -178,7 +188,7 @@ Each skill points at a local clone of the upstream project as its source of trut
 
 ## Installing the skills into an agent
 
-Copy (or symlink) the five skill folders into your agent's skills directory:
+Copy (or symlink) the six skill folders into your agent's skills directory:
 
 | Agent | Destination |
 |---|---|
@@ -206,6 +216,8 @@ cui-skills/
 ├── paths.json           ← written by setup (gitignored, not in a fresh clone)
 ├── commands/
 │   └── cui-setup.md     ← optional /cui-setup slash command
+├── cui-rust/
+│   └── SKILL.md         ← Rust binding (Ryuko v0.4.0, crates.io, vendored CUI 1.5.0)
 ├── cui-setup/
 │   └── SKILL.md         ← first-time setup flow (asks, installs, verifies)
 ├── cui-app/
