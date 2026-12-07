@@ -99,7 +99,7 @@ The theme layer as CSS: the same tokens `cui-app` uses, implemented with CSS var
 
 Rust binding for CUI: **Ryuko** (`ryuko` + `ryuko-sys` **v0.4.0** on crates.io, `ryuko = "0.4.0"`, no cloned CUI needed — CUI 1.5.0 is vendored untouched). Safe idiomatic API — no `unsafe` in the public API, no panics across FFI, typed `*_opts` builders, closure containers that can't be left unbalanced, **every public `cui.h` function wrapped (557/557)**, headless rendering, Rust 1.75+ + a C compiler, no LLVM/CMake, Windows-first. See [`cui-rust/SKILL.md`](cui-rust/SKILL.md).
 
-**When to use:** building a CUI app in Rust, or porting C/C++ CUI code to Rust. C/C++ → `cui-app`; WASM → `cui-web`; CSS-only web → `cui-style`.
+**When to use:** building a CUI app in Rust, or porting C/C++ CUI code to Rust. C/C++ → `cui-app`; pure-C app as WASM → `cui-web`; CSS-only web → `cui-style`. Ryuko also targets `wasm32` (copy `web/preview`).
 
 ---
 
@@ -111,7 +111,7 @@ Rust binding for CUI: **Ryuko** (`ryuko` + `ryuko-sys` **v0.4.0** on crates.io, 
 | The same C app running in the browser (WASM) | `cui-web` |
 | A desktop app in Python | `cui-py` |
 | A plain HTML/CSS site or UI in the CUI look | `cui-style` |
-| Build natively in Rust | `cui-rust` |
+| Build in Rust (native + `wasm32` web) | `cui-rust` |
 
 One codebase can ship both ways: a `cui_app_run` app builds natively with CMake **and** as WASM with `build.sh app`. All skills share one token system — `cui-app` is the reference for components and theming; the others cover their own layer and point back to it.
 
