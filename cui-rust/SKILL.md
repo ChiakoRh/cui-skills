@@ -46,7 +46,9 @@ build compiles CUI (~45 s), then incremental. `ryuko-sys` feature
 
 ## Build an app (step by step)
 
-1. **New crate:** `cargo new myapp`, `cargo add ryuko@0.4.0`.
+1. **New crate:** `cargo new myapp`, then **`cargo add ryuko@0.4.0`** — keep
+   the `@0.4.0`: a bare `cargo add ryuko` can resolve an older entry from a
+   stale local index cache and silently give you a pre-0.4 API.
 2. **Skeleton** (one native window, a few components, one dependency):
 
 ```rust
@@ -92,59 +94,76 @@ components inside containers; run `cargo run`.
 **Headless** (tests, docs images — real frames, no window):
 
 ```rust
-use ryuko::{BoxOpts, Context};
+use ryuko::{BoxOpts, ButtonOpts, Context, Rect};
 
 let mut ctx = Context::headless(640, 480);
-ctx.frame(1.0 / 60.0, |ui| {
-    ui.column(BoxOpts::new().pad(20.0), |ui| ui.text("Rendered to memory"));
-});
+ctx.set_reduced_motion(true);
+let mut rect = Rect::default();
+for _ in 0..2 {
+    ctx.frame(1.0 / 60.0, |ui| {
+        ui.column(BoxOpts::new().pad(20.0), |ui| {
+            if ui.button("Go", ButtonOpts::new()) {}
+            rect = ui.last_rect();
+        });
+    });
+}
+assert!(rect.w > 0.0, "first frame's `last_rect` is still empty");
 assert!(ctx.write_png("shot.png"));
 ```
-`cargo test --workspace`; `cargo clippy --all-targets -- -D warnings`;
-`cargo fmt`. (Headless rendering is real output checked against pixels/draw
-data, not mockups.)
+- **`ui.last_rect()` reports the *previous* frame's layout** — the first
+  frame's rect is empty, so a measurement taken on frame 1 is stale. Run
+  **2 frames minimum** before asserting on rects, hit boxes or clicks (that
+  is what `ryuko/tests/frame.rs` does: first frame warm-up, second frame
+  assert). Input tests need one more frame per event.
+- `ctx.set_reduced_motion(true)` pins animations/timers so the pixels are
+  reproducible.
+- Inspect without a file: `ctx.draw_counts()` → `(vertices, commands)` of the
+  last frame; `ctx.render_rgba()` → raw pixels; `write_png_rgba(path, w, h,
+  pixels)` for a custom buffer.
+- `cargo test --workspace`; `cargo clippy --all-targets -- -D warnings`;
+  `cargo fmt`. (Headless rendering is real output checked against pixels/draw
+  data, not mockups.)
+
+**Screenshot / debug a real app** (a normal windowed run, PNG on disk):
+
+```sh
+CUI_SCREENSHOT=out.png CUI_SCREENSHOT_FRAMES=90 cargo run
+```
+
+`CUI_SCREENSHOT` switches the shared app loop to continuous rendering, writes
+one PNG after `CUI_SCREENSHOT_FRAMES` frames (**default 90** — a full second
+at 60 fps, so entrance animations settle) and exits; status goes to stderr.
+Handy companions, all read by `src/platform/cui_app.c`, so they work for any
+Ryuko app with **zero code changes**: `CUI_RENDERER=software` (CPU renderer —
+use in a VM, remote desktop or any box without a working GPU),
+`CUI_THEME=dark|light`, `CUI_ACCENT=<name>`, `CUI_SCALE=1.5` to force a look
+for the shot. The app keeps running normally until the frame count is hit —
+click/type during warm-up if you need a specific state in the image.
 
 ## Web / WASM (wasm32)
 
-**Ryuko builds for `wasm32-unknown-unknown`, not only native.** `ryuko-sys`
-compiles vendored CUI for wasm32 with **clang `--target=wasm32` + wasm-ld**;
-CUI renders in the browser canvas.
+**Ryuko builds for `wasm32-unknown-unknown`, not only native**: `ryuko-sys`
+compiles vendored CUI for wasm32 with **clang `--target=wasm32` + wasm-ld**,
+and CUI renders into the browser canvas. Requirements: `rustup target add
+wasm32-unknown-unknown`, plus clang + wasm-ld on `PATH`.
 
-Requirements:
-```sh
-rustup target add wasm32-unknown-unknown
-```
-clang + wasm-ld on PATH (+ `cargo`).
+**Copy the in-repo template `web/preview`** — a `cdylib` crate (`panic=
+"abort"`, `opt-level="s"`, `lto`, own `[workspace]`, depends on `ryuko`).
+Rust supplies the scene callbacks; the host `web_host.c` owns context, input
+and pixels; `web/site/js/preview.js` loads the `.wasm`. The contract lives in
+`web_host.h`: `web_content_count/name/width/height/accent/theme/warmup`,
+`web_content_build(i, ctx, f)` (one frame of `ui.*` calls) and
+`web_content_input(i, ctx, f)` — `f < 0` is scripted input before warm-up
+(frame `-f - 1`), `f >= 0` builds. Route Rust allocation through the host
+`malloc`/`free` shim (see `ShimAlloc`).
 
-**Rust side** must be a **`cdylib`** module. Shipping in-repo template =
-**`web/preview`** (own `[workspace]`, `crate-type=["cdylib"]`, `panic=
-"abort"`, `opt-level="s"`, `lto`, `publish=false`, depends on `ryuko`):
-Rust supplies scene/app callbacks; host `web_host.c` owns context, input,
-pixels; `web/site/js/preview.js` (or an equivalent JS page) loads the `.wasm`
-and drives it.
-
-Contract (`web_host.h`; `web/preview/src/lib.rs` shows it): 
-- `web_content_count()` — number of scenes/apps; `web_content_name(i)`
-- `web_content_width/height(i)`, `web_content_accent(i)` (`-1` default),
-  `web_content_theme(i)` (0 light / 1 dark / `-1` either), `web_content_warmup(i)`
-- `web_content_input(i, ctx, f)` / `web_content_build(i, ctx, f)`; per frame:
-  `f < 0` scripted input before warm-up (frame `-f - 1`); `f >= 0` build the
-  UI. `web_content_build` = draw one frame's `ui.*` calls.
-- **Rust wasm allocator**: `web/preview` routes Rust allocation through the C
-  shim's `malloc`/`free` shim (its `ShimAlloc`); copy it.
-
-**Build in-repo demo:** `python tools/build_web.py` (checks `cargo`, clang,
-wasm-ld; `rustup target add wasm32-unknown-unknown`; `cargo build
---target wasm32-unknown-unknown --release`, clang wasm32 + wasm-ld shim,
-output `web/site/wasm/ryuko-preview.wasm`); serve `web/site`; scenes keyed
-by catalog id; components without a scene fall back to PNG shots. Rebuild
-order matters: site asset hashes flow `index.html` → `app.js` → `preview.js`
-→ `runtime.js`; `python tools/check_site.py`, `python tools/site.py` after
-wasm. (Ryuko repo also has a `web_app.c` shim: a **plain-C** `cui_app_run`
-web app pattern, not Ryuko's `App::new`/`app.frame`.) For **pure-C apps →
-WASM**, use `cui-web`; web builds here are Ryuko→wasm32 against CUI's
-wasm32 backend, no separate polished standalone template beyond `web/preview`.
-Full web toolchain quirks for pure C are in `cui-web`.
+Build with `python tools/build_web.py` → `web/site/wasm/ryuko-preview.wasm`,
+then serve `web/site`; asset hashes flow `index.html` → `app.js` → `preview.js`
+→ `runtime.js`, so rebuild in that order (`tools/check_site.py`,
+`tools/site.py`). The repo's separate `web_app.c` is a **plain-C**
+`cui_app_run` pattern, not Ryuko's `App` — for pure-C → WASM use `cui-web`,
+whose docs also cover the full web toolchain quirks. There is no polished
+standalone template beyond `web/preview`.
 
 ## Source of truth
 

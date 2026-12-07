@@ -172,7 +172,7 @@ cui_set_accent(ui, CUI_ACCENT_GREEN);         // NEUTRAL VIOLET BLUE GREEN AMBER
 - Tune the theme live: `cui_theme_get(ui)->radius_control = 18;` (pill), `->font_scale`, `->colors[CUI_TOKEN_ACCENT] = cui_oklch(0.62f, 0.19f, 145, 1);`. Helpers: `cui_oklch`, `cui_mix`, `cui_alpha`, `CUI_RGB(0x7747ff)`.
 - Fonts: roles `CUI_FONT_BODY/MEDIUM/DISPLAY/MONO/ICONS` (Inter, Geist Medium for display, Geist Mono, Lucide). Replace a role with `cui_font_load_file` + `cui_font_set_role`; fallbacks via `cui_font_add_fallback`. Extra fonts sit *alongside* the roles, not instead of them: load a mono family like OpenMono once — `cui_font mono = cui_font_load_file(ui, "OpenMono-Regular.ttf");` — then pass it per control with `.font = mono` (labels, code blocks, fields) while the built-ins stay default (OFL, ships in width/weight variants loadable the same way). Latin only by default - for Persian UIs load a font with Arabic glyphs as fallback and build with `CUI_TEXT_SHAPING`.
 - Motion is springs; `cui_set_reduced_motion(ui, true)`. Shadows exist only for floating layers — cards rest on borders.
-- Runtime env overrides: `CUI_THEME=dark`, `CUI_ACCENT=coral`, `CUI_SCALE=1.5`, `CUI_RENDERER=software` (no-GPU/VM fallback), `CUI_SCREENSHOT=out.png` (+`CUI_SCREENSHOT_FRAMES=60`) for docs/visual tests.
+- Runtime env overrides: `CUI_THEME=dark`, `CUI_ACCENT=coral`, `CUI_SCALE=1.5`, `CUI_RENDERER=software` (no-GPU/VM fallback), `CUI_SCREENSHOT=out.png` (+`CUI_SCREENSHOT_FRAMES=90`, default) for docs/visual tests — writes a PNG after that many frames, then exits.
 
 ## Where the full docs are
 
