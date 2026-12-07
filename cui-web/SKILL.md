@@ -33,7 +33,9 @@ browser"), `web/README.md`, `web/tools/build.sh`.
   `localStorage` via your own JS bridge or design stateless.
 - Two app-layer calls are no-ops in the browser yet:
   `cui_app_file_dialog` (returns false) and `cui_app_open_url`.
-- Android/iOS are not supported by CUI.
+- This path is for the **browser** only. CUI 1.5 does have experimental
+  `android`/`ios` backends (`-DCUI_PLATFORM=android|ios`), but they are native
+  NDK/Xcode builds — nothing to do with `wasm32`, and not built by `build.sh`.
 
 ## Build and run (documented path)
 
