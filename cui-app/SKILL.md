@@ -71,6 +71,13 @@ int main(void) {
 drawing. `cui_app_frame`/`cui_app_create`/`cui_app_destroy` is the manual
 loop alternative.
 
+**Window backdrops** (a translucent window the desktop shows through; Windows
+so far): `cui_app_run_with_backdrop(desc, CUI_BACKDROP_TRANSLUCENT, opacity,
+frame, user)` or `cui_app_create_with_backdrop(...)`, then
+`cui_app_set_backdrop_opacity(app, n)` / `cui_app_backdrop_opacity(app)` at
+runtime; `CUI_BACKDROP_NONE` is the default. **The setter was renamed from
+`cui_app_set_opacity`** — old code breaks. `examples/backdrop.c`.
+
 ## Building on Windows
 
 Recipe (any CMake + Visual Studio Build Tools/MSVC, or clang):
@@ -83,9 +90,19 @@ cmake --build build --config Release -j  # build type goes here
 ```
 
 Which window backend/GPU renderer a build gets (`-DCUI_PLATFORM=`, `CUI_D3D12`
-etc., window position support per backend): `docs/platform.md`. v1.5 adds
-**experimental Android/iOS backends** (touch input: `cui_input_touch*` /
-`cui_touch_*`; see `docs/integration.md`).
+etc., window position support per backend): `docs/platform.md`. The
+`CUI_PLATFORM` choices are `auto, win32, cocoa, x11, wayland, sdl2, sdl3,
+glfw, android, ios`.
+
+- **Native Wayland** (`-DCUI_PLATFORM=wayland`) — no longer the SDL2 Wayland
+  driver. Needs `wayland-client`, `wayland-egl`, `wayland-cursor`,
+  `xkbcommon`, `wayland-protocols` >= 1.31 and `wayland-scanner`; CMake fails
+  loudly without them. No input methods, file drops or window positions yet —
+  an app that needs input methods builds `-DCUI_PLATFORM=sdl2` and runs with
+  `SDL_VIDEODRIVER=wayland`. `docs/platform.md#wayland-windows`.
+- **SDL3** (`-DCUI_PLATFORM=sdl3`): `docs/platform.md#sdl3-windows`.
+- v1.5 adds **experimental Android/iOS backends** (touch input:
+  `cui_input_touch*` / `cui_touch_*`; see `docs/integration.md`).
 
 **MSVC pitfalls (hit in practice):**
 
@@ -142,6 +159,39 @@ cui_dialog(ui, "Delete project?", &open, .description = "This cannot be undone."
 
 Dialogs belong at the *end* of frame, outside the layout. Keyboard shortcuts: `if (!cui_wants_keyboard(ui) && cui_shortcut(ui, CUI_MOD_PRIMARY, CUI_KEY_K)) ...` (`Ctrl`/`Cmd` handled). File dialogs: `cui_app_file_dialog(app, &(cui_file_dialog_opts){ .kind = CUI_FILE_OPEN, ... }, path, sizeof path)`.
 
+**Focus and click behaviour:**
+- `cui_focus_id(ui, id)` gives keyboard focus to a focusable control by id
+  when it is next built; `cui_focus_id(ui, 0)` clears it — e.g. `/` or
+  `Ctrl+F` focusing a search field.
+- **Click on press**: `cui_set_click_on_press(ui, true)` globally, or scoped
+  with `cui_click_on_press_scope(ui, on)` (`cui_push_click_on_press` /
+  `cui_pop_click_on_press`, read back with `cui_is_click_on_press`). A
+  control then reports on press rather than release; `cui_wants_pointer`
+  and pointer cancellation follow it.
+
+**Board** (free-form canvas — mind maps, concept maps, whiteboards;
+`docs/components-more.md#board`, `examples/mindmap.c`): `cui_board_begin` …
+`cui_board_end` holds boxes you place, joined by lines. Lines take
+`CUI_BOARD_ELBOW`, `dash`, `start_cap`/`end_cap`, and `label` for a pill of
+text; items take a tone/colors, radius, padding, `snap` and `read_only`.
+After `cui_board_end`, `cui_board_menu` builds the right-click menu;
+`cui_board_link_created` / `cui_board_link_dropped` / `cui_board_activated` /
+`cui_board_label_changed` report what happened.
+
+**Custom title bar**: `cui_title_bar` plus `.custom_title_bar` in
+`cui_app_desc` — the app draws the bar (icon, title, its own controls beside
+minimize/maximize/close); empty space moves the window, a double click
+maximizes, and the border, shadow, edge resizing and Windows 11 snap layouts
+all keep working. A sidebar reaches into it with `.no_window_buttons`. A
+platform layer takes part through `cui_platform_iface.window_frame` /
+`.window_button` and `cui_title_bar_hit_test`. `docs/components-more.md#title-bar`,
+`examples/titlebar.c`.
+
+**Tables**: `cui_table_group_row(ui, &open, ...)` adds group header rows that
+fold; `cui_table_reveal_row(ui, row)` keeps a row in view with the least
+movement, called on the frame the selection changes; data-grid and tree-table
+columns take `.descending_first`.
+
 ## Icons and emoji (docs/icons.md)
 
 168 Lucide icons are embedded (ISC license). Each icon is a UTF-8 string
@@ -184,6 +234,7 @@ cui_set_accent(ui, CUI_ACCENT_GREEN);         // NEUTRAL VIOLET BLUE GREEN AMBER
 | Step-by-step first app (to-do) | `tutorial.md` |
 | Rows/columns/grids/RTL/scrolling | `layout.md` |
 | Component reference | `components.md`, `components-more.md` |
+| The public API as JSON | `docs/api-json.md` (`tools/export_api.py` regenerates it) |
 | Theme, tokens, fonts, motion | `theming.md` |
 | Own renderer/window, threads, C++ | `integration.md` |
 | Larger working apps (mail, notes, music) | `examples/` in the repo |
