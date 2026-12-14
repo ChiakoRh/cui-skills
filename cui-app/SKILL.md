@@ -71,6 +71,15 @@ int main(void) {
 drawing. `cui_app_frame`/`cui_app_create`/`cui_app_destroy` is the manual
 loop alternative.
 
+**Ask before it closes** (unsaved work): `cui_app_set_intercept_close(app,
+true)` keeps the loop running when the user asks to close and
+`cui_app_close_requested(app)` reports the request once;
+`cui_app_quit(app)` then closes. A `cui_app_run` callback turns it on with
+`cui_app_set_intercept_close(NULL, true)`. **Live frames for the manual
+loop**: `cui_app_set_live_frame(app, frame, user)` runs `frame` while the
+system holds the loop during a resize, so content follows the new size;
+`NULL` shows the last frame again. Both in `docs/apps.md`.
+
 **Window backdrops** (a translucent window the desktop shows through; Windows
 so far): `cui_app_run_with_backdrop(desc, CUI_BACKDROP_TRANSLUCENT, opacity,
 frame, user)` or `cui_app_create_with_backdrop(...)`, then
@@ -108,7 +117,7 @@ glfw, android, ios`.
 
 | Error | Cause | Fix |
 |---|---|---|
-| `error C2099: initializer is not a constant` | `static cui_color p[] = { CUI_RGB(...), ... }` — compound literals are not constant expressions in MSVC C (GCC/Clang accept them) | Make the array non-static, or assign entries at runtime; or build with clang/MinGW. Some of CUI's own examples (`gallery_more.c`, `cui_bench`) hit this — build a specific target instead: `--target hello` |
+| `error C2099: initializer is not a constant` | `static cui_color p[] = { CUI_RGB(...), ... }` — compound literals are not constant expressions in MSVC C (GCC/Clang accept them) | Make the array non-static, or assign entries at runtime; a single `static cui_color` takes a brace initializer (`{ 0x77, 0x47, 0xff, 255 }`, not `CUI_RGB(...)`); or build with clang/MinGW. Some of CUI's own examples (`gallery_more.c`, `cui_bench`) hit this — build a specific target instead: `--target hello` |
 | `cmake: not recognized` | CMake not in PATH | Install CMake and add its `bin/` dir to PATH |
 | Warning: `CMAKE_BUILD_TYPE ... not used` | multi-config generator | Harmless; pass `--config Release` at build |
 
@@ -188,7 +197,9 @@ platform layer takes part through `cui_platform_iface.window_frame` /
 `examples/titlebar.c`.
 
 **Tables**: `cui_table_group_row(ui, &open, ...)` adds group header rows that
-fold; `cui_table_reveal_row(ui, row)` keeps a row in view with the least
+fold — a focused group row consumes Left/Right/Enter/Space itself, so a
+shortcut your app checks after the table does not fire twice;
+`cui_table_reveal_row(ui, row)` keeps a row in view with the least
 movement, called on the frame the selection changes; data-grid and tree-table
 columns take `.descending_first`.
 

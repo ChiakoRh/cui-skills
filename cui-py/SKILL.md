@@ -2,7 +2,7 @@
 name: cui-py
 description: >-
   Build desktop UIs in Python with nexa (PyPI: nexa-ui), the Python
-  port of CUI: same 210+ components, same tokens, zero Python dependencies,
+  port of CUI: 190+ components, same tokens, zero Python dependencies,
   value-returning immediate mode, OOP Application/Component/Router/Store,
   asyncio support, RTL/Persian shaping on by default, headless screenshot
   testing. Use when the user wants a Python desktop GUI, says "nexa",
@@ -14,9 +14,14 @@ description: >-
 # cui-py
 
 `nexa` (`pip install nexa-ui`, imported as `import nexa as ui`) is the
-Python port of CUI by x017/Parsa Mohammadian: the same ~210
+Python port of CUI by x017/Parsa Mohammadian: the same 190+
 components and token system, driven from Python through `ctypes` over a
 ~1.1 MB C99 core (no runtime Python deps; ~48 ms warm import).
+
+**Version state:** `nexa-ui` 1.4.0 vendors the C core at CUI v1.4.0 (501
+public functions). CUI itself has moved past v1.5.0, so very recent CUI
+APIs (`cui_image_load_memory`, live frames, close interception) may be
+absent here — check before promising one.
 
 **Component names, theming, tokens, tones and icons are identical to
 `cui-app`** — read that skill for component semantics and the CUI visual

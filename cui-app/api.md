@@ -166,7 +166,7 @@ after the frame: `cui_board_item_deleted`, `cui_board_link_removed`,
 
 ## Media
 
-`cui_image_create/load/destroy`, `cui_image_update` (sub-rectangle RGBA
+`cui_image_create/load/load_memory/destroy`, `cui_image_update` (sub-rectangle RGBA
 update without reloading), `cui_image(tex)`, `cui_image_viewer`
 (pan/zoom), `cui_cropper`, `cui_carousel`, `cui_image_compare`
 (before/after slider), `cui_card_stack`, `cui_now_playing`, `cui_waveform`,

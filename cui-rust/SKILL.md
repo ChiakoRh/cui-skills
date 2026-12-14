@@ -3,10 +3,10 @@ name: cui-rust
 description: >
   Build apps in Rust with Ryuko (repo ChiakoRh/Ryuko) — the most complete
   Rust wrapper for CUI, the C99 immediate-mode engine: `ryuko` + `ryuko-sys`
-  v0.5.0 on crates.io, safe by default (no public `unsafe`, no panics across
+  v0.6.0 on crates.io, safe by default (no public `unsafe`, no panics across
   FFI), typed `*_opts` builders, closure containers that can't be left
-  unbalanced, every public `cui.h` function wrapped (562/562), vendored CUI
-  1.5.0, headless rendering, native Windows/Linux/macOS + wasm32 web,
+  unbalanced, every public `cui.h` function wrapped (563/563), vendored CUI
+  084e6f3, headless rendering, native Windows/Linux/macOS + wasm32 web,
   Windows-first. Step-by-step app construction; CUI theming. Use when building
   a CUI app in Rust, or porting C/C++ CUI code to Rust. For native C/C++
   use cui-app; pure-C app as WASM use cui-web; CSS-only web look use cui-style.
@@ -16,18 +16,18 @@ description: >
 **Ryuko is a solid foundation for any Rust app's UI** — and it is the **most
 complete Rust wrapper for CUI**: it reimplements no layout, text or painting
 and adds no second renderer; everything CUI can do is one layer away; **every
-public `cui.h` function has a safe counterpart, 562/562**, checked by
+public `cui.h` function has a safe counterpart, 563/563**, checked by
 `tools/coverage.py`. It is a wrapper, not a new toolkit. Repo:
 `https://github.com/ChiakoRh/Ryuko`. The vendored CUI inside
-`ryuko-sys/upstream/cui` is upstream `5f1f2f0` plus Ryuko's own OpenMono
+`ryuko-sys/upstream/cui` is upstream `084e6f3` plus Ryuko's own OpenMono
 font-role commit (never edit it; a CUI upstream change means deliberately
-re-vendor + rewrap). Latest release **v0.5.0**.
+re-vendor + rewrap). Latest release **v0.6.0**.
 
 ## Install (crates.io only)
 
 ```toml
 [dependencies]
-ryuko = "0.5.0"
+ryuko = "0.6.0"
 ```
 
 `ryuko-sys` comes in transitively. No git tag, no cloned CUI needed to *use*
@@ -50,7 +50,7 @@ build compiles CUI (~45 s), then incremental. `ryuko-sys` feature
   CMake with `-DCUI_PLATFORM=…` outside `cargo`.
 - **Web/WASM** — see `## Web / WASM (wasm32)` below.
 
-### Recent CUI features you *do* get in 0.5.0
+### Recent CUI features you *do* get in 0.6.0
 Verified wrapped: `ui.board(...)` + `ui.board_menu(...)` (free-form canvas:
 boxes joined by lines, `CUI_BOARD_ELBOW`, `dash`, end caps, labels),
 `ui.title_bar(...)` + `ui.title_bar_hit_test(...)` (custom title bar via
@@ -59,14 +59,21 @@ boxes joined by lines, `CUI_BOARD_ELBOW`, `dash`, end caps, labels),
 **table group rows** (`table.group_row(&mut open, TableGroupRowOpts)`) and
 **window backdrops** (`AppDesc::backdrop` + `backdrop_opacity`, the `Backdrop`
 enum `None`/`Translucent`/`Blur`/`BlurAlways`/`Window`/`Sidebar`/`Popover`,
-`App::set_backdrop` / `set_backdrop_opacity` / `run_with_backdrop`).
+`App::set_backdrop` / `set_backdrop_opacity` / `run_with_backdrop`),
+**image load from memory** (`ui.image_load_memory(bytes)` — a PNG or JPEG
+straight from a byte slice), **live frames** (`App::set_live_frame` /
+`clear_live_frame` — the frame CUI runs while the system holds the loop
+during a window resize), **close interception** (`App::set_intercept_close`
+/ `App::close_requested` — ask before closing a window with unsaved work)
+and **wall-clock rulers** (`FlameOpts::clock_epoch` / `utc`, the same on
+`TraceOpts`).
 Copy shapes from the `board` / `titlebar` demo examples.
 
 ## Build an app (step by step)
 
-1. **New crate:** `cargo new myapp`, then **`cargo add ryuko@0.5.0`** — keep
-   the `@0.5.0`: a bare `cargo add ryuko` can resolve an older entry from a
-   stale local index cache and silently give you a pre-0.5 API.
+1. **New crate:** `cargo new myapp`, then **`cargo add ryuko@0.6.0`** — keep
+   the `@0.6.0`: a bare `cargo add ryuko` can resolve an older entry from a
+   stale local index cache and silently give you a pre-0.6 API.
 2. **Skeleton** (one native window, a few components, one dependency):
 
 ```rust
@@ -105,7 +112,7 @@ components inside containers; run `cargo run`.
 5. **Theming** with the shared CUI token system (`docs/theming.md`); native
    renderer, **not** `cui-style`. **RTL**, shaping, icons, emoji as in
    `cui-app`. Option structs track the vendored `cui.h`, so they move when it
-   moves. **API is 0.5**, will change; nothing frozen; pin `"0.5.0"`.
+   moves. **API is 0.6**, will change; nothing frozen; pin `"0.6.0"`.
 6. **Verify**, then ship: render first with **headless** (no window), then run
    native, then test web if targeted.
 
@@ -197,18 +204,16 @@ upstream CUI.
 
 ## Limitations
 
-- **API is 0.5 and will change** — nothing is frozen yet. Coverage (562/562)
+- **API is 0.6 and will change** — nothing is frozen yet. Coverage (563/563)
   is *wrapping* completeness, separate from *API* stability.
 - **Parity is pinned to the vendored header**; upstream additions need a
   deliberate re-vendor + wrapper. The vendored snapshot is CUI upstream
-  `5f1f2f0` + the local OpenMono commit, so a CUI release that moves past it
+  `084e6f3` + the local OpenMono commit, so a CUI release that moves past it
   reopens the gap.
 - **Media is image only**; no video or audio. Image widgets are wrapped
   (`Texture`, `image`, `image_viewer`, `cropper`, `image_compare`); CUI has no
   audio/video widget — **absent in CUI itself, not merely unwrapped**. Comes
   from CUI, not Ryuko.
-- **Parity is pinned to the vendored header**; upstream additions need a
-  deliberate re-vendor + wrapper.
 - **No accessibility tree** — CUI pixel-paints its own components and exposes
   no semantic tree to system accessibility (Windows UIA / Linux AT-SPI / macOS
   accessibility); screen readers can't read which widgets are on screen;
