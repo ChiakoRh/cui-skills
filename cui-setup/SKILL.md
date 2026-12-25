@@ -20,8 +20,8 @@ commands to the OS. Do **not** install anything the chosen skills don't need.
    - `cui-web` — that same C app as WebAssembly in the browser
    - `cui-py` — desktop app in Python (nexa)
    - `cui-style` — plain HTML/CSS UI in the CUI look (no build at all)
-   - `cui-rust` — native app in **Rust** (Ryuko binding; `ryuko = "0.4.0"` from
-     crates.io, no cloned CUI needed — CUI 1.5.0 is vendored inside)
+   - `cui-rust` — native app in **Rust** (Ryuko binding; `ryuko = "0.7.0"` from
+     crates.io, no cloned CUI needed — CUI 1.6.0 is vendored inside)
 2. **Check what already exists** — run once: `git --version`,
    `cmake --version`, `clang --version` (for `cui-web` also
    `clang --print-targets` and look for `wasm32`), `python --version`;
@@ -60,7 +60,7 @@ commands to the OS. Do **not** install anything the chosen skills don't need.
    - `cui-web`: `clang --print-targets | grep wasm32`
    - `cui-py`: `python -c "import nexa"` (after install)
    - `cui-style`: nothing to verify
-   - `cui-rust`: scratch `cargo new`, add `ryuko = "0.4.0"`, `cargo build`
+   - `cui-rust`: scratch `cargo new`, add `ryuko = "0.7.0"`, `cargo build`
 
 Finish with a table: branch → tools found/installed → clone path →
 verified or not.

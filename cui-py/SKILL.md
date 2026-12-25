@@ -19,7 +19,7 @@ components and token system, driven from Python through `ctypes` over a
 ~1.1 MB C99 core (no runtime Python deps; ~48 ms warm import).
 
 **Version state:** `nexa-ui` 1.4.0 vendors the C core at CUI v1.4.0 (501
-public functions). CUI itself has moved past v1.5.0, so very recent CUI
+public functions). CUI itself has moved past v1.6.0, so very recent CUI
 APIs (`cui_image_load_memory`, live frames, close interception) may be
 absent here — check before promising one.
 

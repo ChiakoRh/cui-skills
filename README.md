@@ -10,7 +10,7 @@
 
 Five agent skills for building UIs with [CUI](https://github.com/yappologistic/CUI) — one visual language across **C**, **WebAssembly**, **Python**, **plain CSS** and **Rust**, written from real build and test sessions (Windows and Linux), not from reading docs alone.
 
-- **~210 native components** in C99, zero dependencies, ~250 KB apps — see `cui-app`
+- **~210 native components** in C99, zero dependencies, ~270 KB apps — see `cui-app`
 - **The same C app in the browser** with plain clang + `wasm32`, no Emscripten — see `cui-web`
 - **Desktop apps in Python** via [nexa](https://github.com/x017/nexa), the CUI port — see `cui-py`
 - **The CUI look in HTML/CSS** for sites and web UIs without any C — see `cui-style`
@@ -97,7 +97,7 @@ The theme layer as CSS: the same tokens `cui-app` uses, implemented with CSS var
 
 ### cui-rust — CUI in Rust (Ryuko)
 
-Rust binding for CUI: **Ryuko** (`ryuko` + `ryuko-sys` **v0.4.0** on crates.io, `ryuko = "0.4.0"`, no cloned CUI needed — CUI 1.5.0 is vendored untouched). Safe idiomatic API — no `unsafe` in the public API, no panics across FFI, typed `*_opts` builders, closure containers that can't be left unbalanced, **every public `cui.h` function wrapped (557/557)**, headless rendering, Rust 1.75+ + a C compiler, no LLVM/CMake, Windows-first. See [`cui-rust/SKILL.md`](cui-rust/SKILL.md).
+Rust binding for CUI: **Ryuko** (`ryuko` + `ryuko-sys` **v0.7.0** on crates.io, `ryuko = "0.7.0"`, no cloned CUI needed — CUI 1.6.0 is vendored, plus Ryuko's own OpenMono font-role commit). Safe idiomatic API — no `unsafe` in the public API, no panics across FFI, typed `*_opts` builders, closure containers that can't be left unbalanced, **every public `cui.h` function wrapped (564/564)**, headless rendering, Rust 1.75+ + a C compiler, no LLVM/CMake, Windows-first. See [`cui-rust/SKILL.md`](cui-rust/SKILL.md).
 
 **When to use:** building a CUI app in Rust, or porting C/C++ CUI code to Rust. C/C++ → `cui-app`; pure-C app as WASM → `cui-web`; CSS-only web → `cui-style`. Ryuko also targets `wasm32` (copy `web/preview`).
 
@@ -217,7 +217,7 @@ cui-skills/
 ├── commands/
 │   └── cui-setup.md     ← optional /cui-setup slash command
 ├── cui-rust/
-│   └── SKILL.md         ← Rust binding (Ryuko v0.4.0, crates.io, vendored CUI 1.5.0)
+│   └── SKILL.md         ← Rust binding (Ryuko v0.7.0, crates.io, vendored CUI 1.6.0)
 ├── cui-setup/
 │   └── SKILL.md         ← first-time setup flow (asks, installs, verifies)
 ├── cui-app/

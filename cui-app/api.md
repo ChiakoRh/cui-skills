@@ -33,8 +33,16 @@ active)` / `cui_pop_focus_scope(ui)`; queries: `cui_focused_id`,
 `cui_window_focused`, `cui_focus_visible`; `cui_focus_id(ui, id)` (post-1.5:
 request focus for any focusable control; `cui_wants_keyboard` is frame-order
 safe since then). App layer lives in `cui_app.h`: `cui_app_run`,
-`cui_app_create`, `cui_app_frame`, `cui_app_ui`, `cui_app_file_dialog`,
-`cui_app_open_url`, `cui_app_follow_system_theme`. Window state (v1.4+):
+`cui_app_create`, `cui_app_frame`, `cui_app_ui`, `cui_app_quit`,
+`cui_app_file_dialog`, `cui_app_open_url`, `cui_app_follow_system_theme`,
+`cui_app_wake` (wake a sleeping loop from a worker thread),
+`cui_app_set_sw_threads`, `cui_app_native_display`, `cui_app_fullscreen`,
+`cui_app_set_intercept_close` / `cui_app_close_requested`,
+`cui_app_set_live_frame`, backdrops (`cui_app_run_with_backdrop` /
+`cui_app_create_with_backdrop` / `cui_app_set_backdrop` /
+`cui_app_set_backdrop_opacity` / `cui_app_backdrop` /
+`cui_app_backdrop_opacity`), custom title bar (`cui_app_set_custom_title_bar`
+/ `cui_app_custom_title_bar`). Window state (v1.4+):
 `cui_app_maximize(app)` (NULL = running app), `cui_app_minimize`,
 `cui_app_restore`, `cui_app_window_state` → `cui_window_state`,
 `cui_app_set_position`, `cui_app_placement` → `cui_window_placement`.
